@@ -17,9 +17,6 @@ export default defineConfig({
 			experimental: {
 				remoteFunctions: true
 			},
-			alias: {
-				$components: 'src/lib/components'
-			},
 			adapter: adapter()
 		})
 	]

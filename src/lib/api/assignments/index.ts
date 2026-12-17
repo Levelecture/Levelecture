@@ -1,4 +1,4 @@
-import { request } from '$lib/api/request.js';
+import { request } from '#lib/api/request.js';
 import {
 	assignmentSchema,
 	createAssignmentSchema,
@@ -10,14 +10,14 @@ import {
 	type CreateAssignmentInput,
 	type ListAssignmentsQuery,
 	type UpdateAssignmentInput
-} from '$lib/types/assignments.js';
+} from '#lib/types/assignments.js';
 
 export type {
 	Assignment,
 	AssignmentPriority,
 	AssignmentStatus,
 	ListAssignmentsQuery
-} from '$lib/types/assignments.js';
+} from '#lib/types/assignments.js';
 
 const PATH = '/assignments';
 

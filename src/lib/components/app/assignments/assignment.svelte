@@ -2,7 +2,7 @@
 	import { onMount, onDestroy, untrack, type Component } from 'svelte';
 	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 	import { toast } from 'svelte-sonner';
-	import { replaceState } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { Checkbox } from 'bits-ui';
@@ -29,23 +29,23 @@
 		type ColumnDef
 	} from '@tanstack/svelte-table';
 
-	import * as Table from '$components/ui/table/index.js';
-	import Button from '$components/ui/button/button.svelte';
-	import TextCell from '$components/app/assignments/text-cell.svelte';
-	import LinkCell from '$components/app/assignments/link-cell.svelte';
-	import NotesCell from '$components/app/assignments/notes-cell.svelte';
-	import SelectCell from '$components/app/assignments/select-cell.svelte';
-	import DeadlineCell from '$components/app/assignments/deadline-cell.svelte';
-	import HoldButton from '$components/app/assignments/hold-button.svelte';
-	import HintPopover from '$components/app/assignments/hint-popover.svelte';
+	import * as Table from '#components/ui/table/index.js';
+	import Button from '#components/ui/button/button.svelte';
+	import TextCell from '#components/app/assignments/text-cell.svelte';
+	import LinkCell from '#components/app/assignments/link-cell.svelte';
+	import NotesCell from '#components/app/assignments/notes-cell.svelte';
+	import SelectCell from '#components/app/assignments/select-cell.svelte';
+	import DeadlineCell from '#components/app/assignments/deadline-cell.svelte';
+	import HoldButton from '#components/app/assignments/hold-button.svelte';
+	import HintPopover from '#components/app/assignments/hint-popover.svelte';
 
 	import {
 		listAssignments,
 		createAssignment,
 		updateAssignment,
 		deleteAssignment
-	} from '$lib/api/assignments/index.js';
-	import { listCourses } from '$lib/api/courses/index.js';
+	} from '#lib/api/assignments/index.js';
+	import { listCourses } from '#lib/api/courses/index.js';
 	import {
 		adjustStatusCount,
 		findGradePoint,
@@ -53,7 +53,7 @@
 		removeGradePoint,
 		setGradePoint,
 		statusColors
-	} from '$lib/assignments-revision.svelte.js';
+	} from '#lib/assignments-revision.svelte.js';
 	import {
 		assignmentStatus,
 		assignmentPriority,
@@ -63,9 +63,9 @@
 		type AssignmentStatus,
 		type ListAssignmentsQuery,
 		type UpdateAssignmentInput
-	} from '$lib/types/assignments.js';
-	import type { Course } from '$lib/types/courses.js';
-	import { cn } from '$lib/utils.js';
+	} from '#lib/types/assignments.js';
+	import type { Course } from '#lib/types/courses.js';
+	import { cn } from '#lib/utils.js';
 
 	let assignments = $state.raw<Assignment[] | null>(null);
 	let courses = $state.raw<Course[]>([]);
@@ -251,9 +251,9 @@
 		const query = url.searchParams.toString();
 		if (query) {
 			const target: `/app?${string}` = `/app?${query}`;
-			replaceState(resolve(target), state);
+			goto(resolve(target), { shallow: true, replace: true, state });
 		} else {
-			replaceState(resolve('/app'), state);
+			goto(resolve('app'), { shallow: true, replace: true, state });
 		}
 	});
 

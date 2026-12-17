@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import Button from '$components/ui/button/button.svelte';
-	import { cn } from '$lib/utils.js';
+	import Button from '#components/ui/button/button.svelte';
+	import { cn } from '#lib/utils.js';
 
 	let { oncomplete, children }: { oncomplete: () => void; children?: Snippet } = $props();
 

@@ -1,5 +1,5 @@
-import type { AssignmentStatus } from '$lib/types/assignments.js';
-import type { AssignmentGradePoint } from '$lib/types/charts.js';
+import type { AssignmentStatus } from '#lib/types/assignments.js';
+import type { AssignmentGradePoint } from '#lib/types/charts.js';
 
 const deltas = $state<Record<AssignmentStatus, number>>({ todo: 0, in_progress: 0, done: 0 });
 let gradePoints = $state.raw<AssignmentGradePoint[] | null>(null);

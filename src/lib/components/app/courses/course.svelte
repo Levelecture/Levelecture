@@ -2,13 +2,13 @@
 	import { onMount } from 'svelte';
 	import LayoutGridIcon from '@lucide/svelte/icons/layout-grid';
 	import PlusIcon from '@lucide/svelte/icons/plus';
-	import Button from '$components/ui/button/button.svelte';
-	import CourseFormDialog from '$components/app/courses/course-form-dialog.svelte';
-	import CourseDeleteDialog from '$components/app/courses/course-delete-dialog.svelte';
-	import CourseCover from '$components/app/courses/course-cover.svelte';
-	import { listCourses } from '$lib/api/courses/index.js';
-	import type { Course } from '$lib/types/courses.js';
-	import { cn } from '$lib/utils.js';
+	import Button from '#components/ui/button/button.svelte';
+	import CourseFormDialog from '#components/app/courses/course-form-dialog.svelte';
+	import CourseDeleteDialog from '#components/app/courses/course-delete-dialog.svelte';
+	import CourseCover from '#components/app/courses/course-cover.svelte';
+	import { listCourses } from '#lib/api/courses/index.js';
+	import type { Course } from '#lib/types/courses.js';
+	import { cn } from '#lib/utils.js';
 
 	let courses = $state.raw<Course[] | null>(null);
 	let error = $state<string | null>(null);

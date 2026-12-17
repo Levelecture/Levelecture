@@ -4,10 +4,10 @@
 	import { BarChart, defaultChartPadding } from 'layerchart';
 	import { scaleThreshold } from 'd3-scale';
 
-	import * as Chart from '$components/ui/chart/index.js';
-	import Button from '$components/ui/button/button.svelte';
-	import { getAssignmentGradesChart } from '$lib/api/charts/index.js';
-	import { getGradePoints, seedGradePoints } from '$lib/assignments-revision.svelte.js';
+	import * as Chart from '#components/ui/chart/index.js';
+	import Button from '#components/ui/button/button.svelte';
+	import { getAssignmentGradesChart } from '#lib/api/charts/index.js';
+	import { getGradePoints, seedGradePoints } from '#lib/assignments-revision.svelte.js';
 
 	const barChartConfig = {
 		grade: { label: 'Nilai' }

@@ -2,14 +2,14 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import Loader2Icon from '@lucide/svelte/icons/loader-2';
-	import { authClient } from '$lib/auth.js';
+	import { authClient } from '#lib/auth.js';
 
 	let { children } = $props();
 
 	const session = authClient.useSession();
 
 	$effect(() => {
-		if (!$session.isPending && !$session.data) goto(resolve('/login'));
+		if (!$session.isPending && !$session.data) goto(resolve('login'));
 	});
 </script>
 

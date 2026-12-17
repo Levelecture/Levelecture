@@ -1,18 +1,18 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
-	import { authClient } from '$lib/auth.js';
+	import { authClient } from '#lib/auth.js';
 	import {
 		FieldGroup,
 		Field
 		// FieldLabel,
 		// FieldDescription,
 		// FieldSeparator,
-	} from '$lib/components/ui/field/index.js';
-	// import { Input } from "$lib/components/ui/input/index.js";
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { cn, type WithElementRef } from '$lib/utils.js';
+	} from '#lib/components/ui/field/index.js';
+	// import { Input } from "#lib/components/ui/input/index.js";
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { cn, type WithElementRef } from '#lib/utils.js';
 	import type { HTMLFormAttributes } from 'svelte/elements';
-	import { PUBLIC_SITE_URL } from '$env/static/public';
+	import { PUBLIC_SITE_URL } from '$app/env/public';
 
 	let {
 		ref = $bindable(null),
