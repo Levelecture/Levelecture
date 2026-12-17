@@ -20,6 +20,7 @@
 	import LinkIcon from '@lucide/svelte/icons/link';
 	import StarIcon from '@lucide/svelte/icons/star';
 	import SearchIcon from '@lucide/svelte/icons/search';
+	import Trash2Icon from '@lucide/svelte/icons/trash-2';
 	import XIcon from '@lucide/svelte/icons/x';
 	import {
 		createTable,
@@ -553,7 +554,9 @@
 		</div>
 		<div class="flex shrink-0 items-center gap-2">
 			{#if selectedCount > 0}
-				<HoldButton oncomplete={deleteSelected}>Hapus ({selectedCount})</HoldButton>
+				<HoldButton oncomplete={deleteSelected}>
+					<Trash2Icon class="size-3.5" /> ({selectedCount})
+				</HoldButton>
 			{/if}
 			{#key filterReset}
 				<div class="border-border w-37.5 rounded-md border">

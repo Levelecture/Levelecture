@@ -6,11 +6,11 @@ const api = ofetch.create({
 	credentials: 'include'
 });
 
-export interface Parser<T> {
+interface Parser<T> {
 	parse(data: unknown): T;
 }
 
-export class ApiError extends Error {
+class ApiError extends Error {
 	status: number;
 
 	constructor(message: string, status: number) {
