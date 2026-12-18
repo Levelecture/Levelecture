@@ -59,3 +59,9 @@ export const coverColors = [
 ] as const;
 
 export const DEFAULT_COVER = 'var(--course-cover-gray)';
+
+export const courseStatusLabels: Record<CourseStatus, string> = {
+	aktif: 'Aktif',
+	selesai: 'Selesai',
+	cuti: 'Cuti'
+};

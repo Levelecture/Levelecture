@@ -22,6 +22,7 @@
 		createCourseSchema,
 		updateCourseSchema,
 		courseStatus,
+		courseStatusLabels,
 		coverColors,
 		DEFAULT_COVER,
 		type Course,
@@ -54,12 +55,6 @@
 	let cover = $state(initial?.cover ?? DEFAULT_COVER);
 	let pending = $state(false);
 	let submitted = $state(false);
-
-	const statusLabels: Record<string, string> = {
-		aktif: 'Aktif',
-		selesai: 'Selesai',
-		cuti: 'Cuti'
-	};
 
 	const payload = $derived({
 		code,
@@ -236,7 +231,7 @@
 								<Select.Trigger
 									class="flex h-auto w-full items-center gap-1 border-b border-border bg-transparent p-0 text-left text-sm outline-none"
 								>
-									{statusLabels[status]}
+									{courseStatusLabels[status]}
 									<ChevronDownIcon class="ml-auto size-3.5 text-muted-foreground" />
 								</Select.Trigger>
 								<Select.Portal>
@@ -248,11 +243,11 @@
 											{#each courseStatus as option (option)}
 												<Select.Item
 													value={option}
-													label={statusLabels[option]}
+													label={courseStatusLabels[option]}
 													class="flex cursor-pointer items-center rounded-sm px-2 py-1.5 text-sm outline-none data-highlighted:bg-muted"
 												>
 													{#snippet children({ selected })}
-														{statusLabels[option]}
+														{courseStatusLabels[option]}
 														{#if selected}<CheckIcon class="ml-auto size-3.5" />{/if}
 													{/snippet}
 												</Select.Item>

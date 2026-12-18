@@ -7,8 +7,7 @@
 	import CourseDeleteDialog from '#components/app/courses/course-delete-dialog.svelte';
 	import CourseCover from '#components/app/courses/course-cover.svelte';
 	import { listCourses } from '#lib/api/courses/index.js';
-	import type { Course } from '#lib/types/courses.js';
-	import { cn } from '#lib/utils.js';
+	import { courseStatusLabels, type Course, type CourseStatus } from '#lib/types/courses.js';
 
 	let courses = $state.raw<Course[] | null>(null);
 	let error = $state<string | null>(null);
@@ -53,16 +52,10 @@
 		courses = courses?.filter((c) => c.id !== id) ?? [];
 	}
 
-	const statusLabels: Record<string, string> = {
-		aktif: 'Aktif',
-		selesai: 'Selesai',
-		cuti: 'Cuti'
-	};
-
-	const statusColors: Record<string, string> = {
-		aktif: 'bg-blue-500/20 text-blue-400',
-		selesai: 'bg-green-500/20 text-green-400',
-		cuti: 'bg-gray-500/20 text-gray-400'
+	const statusColors: Record<CourseStatus, string> = {
+		aktif: 'var(--course-cover-blue)',
+		selesai: 'var(--course-cover-green)',
+		cuti: 'var(--course-cover-gray)'
 	};
 </script>
 
@@ -107,9 +100,10 @@
 						<div class="mt-1.5 flex items-center gap-2 text-xs">
 							<span class="text-muted-foreground">{course.sks} SKS</span>
 							<span
-								class={cn('rounded px-1.5 py-0.5 text-xs font-medium', statusColors[course.status])}
+								class="inline-flex items-center rounded-full badge-tint px-2 py-0.5 text-xs font-medium text-(--badge-fg)"
+								style="--badge-fg: {statusColors[course.status]}"
 							>
-								{statusLabels[course.status]}
+								{courseStatusLabels[course.status]}
 							</span>
 							<span class="text-muted-foreground">{course.code}</span>
 						</div>
