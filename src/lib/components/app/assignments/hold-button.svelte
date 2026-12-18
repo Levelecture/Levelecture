@@ -39,7 +39,7 @@
 >
 	<span
 		class={cn(
-			'bg-destructive/40 pointer-events-none absolute inset-y-0 left-0 transition-[width] duration-800 ease-linear',
+			'pointer-events-none absolute inset-y-0 left-0 bg-destructive/40 transition-[width] duration-800 ease-linear',
 			holding ? 'w-full' : 'w-0'
 		)}
 	></span>

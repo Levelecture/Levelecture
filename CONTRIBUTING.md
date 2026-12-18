@@ -5,7 +5,7 @@
 1. Fork and clone
 2. Copy `.env.example` to `.env`, then open and fill it in
 3. Install `bun install`
-5. Start `bun dev`
+4. Start `bun dev`
 
 ## Structure
 

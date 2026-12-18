@@ -74,7 +74,7 @@
 			if (event.key === 'Enter') event.currentTarget.blur();
 			if (event.key === 'Escape') cancel();
 		}}
-		class="focus:ring-ring w-full bg-transparent px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-inset"
+		class="w-full bg-transparent px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring focus:ring-inset"
 	/>
 {:else}
 	<div class="flex w-full items-center gap-1.5 px-3 py-2 text-sm">
@@ -84,19 +84,19 @@
 				target="_blank"
 				rel="noopener noreferrer"
 				title={local}
-				class="text-primary hover:underline min-w-0 flex-1 truncate"
+				class="min-w-0 flex-1 truncate text-primary hover:underline"
 			>
 				{label}
 			</a>
 		{:else if local}
-			<span class="text-muted-foreground min-w-0 flex-1 truncate" title="Link tidak valid">
+			<span class="min-w-0 flex-1 truncate text-muted-foreground" title="Link tidak valid">
 				{local}
 			</span>
 		{:else}
 			<button
 				type="button"
 				onclick={enterEdit}
-				class="text-muted-foreground/50 min-w-0 flex-1 cursor-pointer text-left"
+				class="min-w-0 flex-1 cursor-pointer text-left text-muted-foreground/50"
 			>
 				Empty
 			</button>
@@ -107,7 +107,7 @@
 				onclick={enterEdit}
 				aria-label="Ubah link"
 				title="Ubah link"
-				class="bg-muted text-muted-foreground hover:bg-accent hover:text-foreground shrink-0 cursor-pointer rounded-md p-1 transition-colors"
+				class="shrink-0 cursor-pointer rounded-md bg-muted p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
 			>
 				<PencilIcon class="size-3" />
 			</button>

@@ -17,6 +17,6 @@
 	{@render children()}
 {:else}
 	<div class="flex min-h-svh items-center justify-center">
-		<Loader2Icon class="text-muted-foreground size-5 animate-spin" />
+		<Loader2Icon class="size-5 animate-spin text-muted-foreground" />
 	</div>
 {/if}

@@ -98,7 +98,7 @@
 
 <Popover.Root bind:open>
 	<Popover.Trigger
-		class="hover:bg-muted flex w-full items-center rounded px-3 py-2 text-left text-sm transition-colors"
+		class="flex w-full items-center rounded px-3 py-2 text-left text-sm transition-colors hover:bg-muted"
 	>
 		{#if label}
 			<span class="truncate">{label}</span>
@@ -109,7 +109,7 @@
 
 	<Popover.Portal>
 		<Popover.Content
-			class="border-border bg-popover text-popover-foreground z-60 rounded-md border p-3 shadow-md"
+			class="z-60 rounded-md border border-border bg-popover p-3 text-popover-foreground shadow-md"
 			sideOffset={4}
 		>
 			<Calendar.Root
@@ -124,13 +124,13 @@
 				{#snippet children({ months, weekdays })}
 					<Calendar.Header class="flex items-center justify-between">
 						<Calendar.PrevButton
-							class="hover:bg-muted inline-flex size-7 items-center justify-center rounded-md transition-colors"
+							class="inline-flex size-7 items-center justify-center rounded-md transition-colors hover:bg-muted"
 						>
 							<ChevronLeftIcon class="size-4" />
 						</Calendar.PrevButton>
 						<Calendar.Heading class="text-sm font-medium" />
 						<Calendar.NextButton
-							class="hover:bg-muted inline-flex size-7 items-center justify-center rounded-md transition-colors"
+							class="inline-flex size-7 items-center justify-center rounded-md transition-colors hover:bg-muted"
 						>
 							<ChevronRightIcon class="size-4" />
 						</Calendar.NextButton>
@@ -141,7 +141,9 @@
 							<Calendar.GridHead>
 								<Calendar.GridRow class="flex w-full">
 									{#each weekdays as day (day)}
-										<Calendar.HeadCell class="text-muted-foreground flex-1 text-center text-xs font-normal">
+										<Calendar.HeadCell
+											class="flex-1 text-center text-xs font-normal text-muted-foreground"
+										>
 											{day.slice(0, 2)}
 										</Calendar.HeadCell>
 									{/each}
@@ -157,10 +159,10 @@
 												class={cn('flex-1 p-0', cellRangeClass(date))}
 											>
 												<Calendar.Day
-													class="group hover:bg-muted data-selected:bg-primary data-selected:text-primary-foreground data-outside-month:pointer-events-none data-outside-month:text-muted-foreground/40 data-disabled:pointer-events-none data-disabled:text-muted-foreground/30 relative mx-auto flex size-8 items-center justify-center rounded-md text-sm transition-colors"
+													class="group relative mx-auto flex size-8 items-center justify-center rounded-md text-sm transition-colors hover:bg-muted data-outside-month:pointer-events-none data-outside-month:text-muted-foreground/40 data-selected:bg-primary data-selected:text-primary-foreground data-disabled:pointer-events-none data-disabled:text-muted-foreground/30"
 												>
 													<span
-														class="bg-primary group-data-selected:bg-primary-foreground absolute bottom-0.5 hidden size-1 rounded-full group-data-today:block"
+														class="absolute bottom-0.5 hidden size-1 rounded-full bg-primary group-data-selected:bg-primary-foreground group-data-today:block"
 													></span>
 													{date.day}
 												</Calendar.Day>
@@ -174,24 +176,24 @@
 				{/snippet}
 			</Calendar.Root>
 
-			<div class="border-border mt-3 flex items-center gap-2 border-t pt-3">
+			<div class="mt-3 flex items-center gap-2 border-t border-border pt-3">
 				<TimeField.Root
 					value={current}
 					granularity="minute"
 					locale="id-ID"
 					onValueChange={handleTimeChange}
 				>
-					<TimeField.Input class="text-foreground flex items-center text-sm">
+					<TimeField.Input class="flex items-center text-sm text-foreground">
 						{#snippet children({ segments })}
 							{#each segments as { part, value: segVal }, i (part + i)}
 								{#if part === 'literal'}
-									<TimeField.Segment {part} class="text-muted-foreground/60 px-0.5 select-none">
+									<TimeField.Segment {part} class="px-0.5 text-muted-foreground/60 select-none">
 										{segVal}
 									</TimeField.Segment>
 								{:else}
 									<TimeField.Segment
 										{part}
-										class="hover:bg-muted focus:bg-muted focus:text-foreground aria-[valuetext=Empty]:text-muted-foreground/40 rounded px-1 py-0.5 outline-none"
+										class="rounded px-1 py-0.5 outline-none hover:bg-muted focus:bg-muted focus:text-foreground aria-[valuetext=Empty]:text-muted-foreground/40"
 									>
 										{segVal}
 									</TimeField.Segment>
@@ -203,7 +205,7 @@
 
 				<button
 					type="button"
-					class="text-muted-foreground hover:text-destructive ml-auto text-xs transition-colors"
+					class="ml-auto text-xs text-muted-foreground transition-colors hover:text-destructive"
 					onclick={clear}
 				>
 					Hapus

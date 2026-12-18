@@ -21,12 +21,8 @@ export const courseSchema = z.object({
 export const listCoursesResponseSchema = z.object({ data: courseSchema.array() });
 
 export const createCourseSchema = z.object({
-	code: z
-		.string({ error: 'Kode mata kuliah wajib diisi' })
-		.min(1, 'Kode mata kuliah wajib diisi'),
-	name: z
-		.string({ error: 'Nama mata kuliah wajib diisi' })
-		.min(1, 'Nama mata kuliah wajib diisi'),
+	code: z.string({ error: 'Kode mata kuliah wajib diisi' }).min(1, 'Kode mata kuliah wajib diisi'),
+	name: z.string({ error: 'Nama mata kuliah wajib diisi' }).min(1, 'Nama mata kuliah wajib diisi'),
 	sks: z
 		.number({ error: 'SKS wajib diisi' })
 		.int('SKS harus berupa bilangan bulat')
@@ -40,7 +36,9 @@ export const createCourseSchema = z.object({
 	cover: z.string().optional()
 });
 
-export const updateCourseSchema = createCourseSchema.extend({ status: courseStatusSchema }).partial();
+export const updateCourseSchema = createCourseSchema
+	.extend({ status: courseStatusSchema })
+	.partial();
 
 export const deleteCourseResponseSchema = z.object({ data: z.boolean() });
 

@@ -27,13 +27,13 @@
 				readonly
 				value={local}
 				placeholder="Empty"
-				class="placeholder:text-muted-foreground/40 w-full bg-transparent px-3 py-2 text-sm outline-none"
+				class="w-full bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground/40"
 			/>
 		{/snippet}
 	</Popover.Trigger>
 	<Popover.Portal>
 		<Popover.Content
-			class="border-border bg-background z-50 w-80 max-w-[80vw] rounded-tr-md rounded-b-md border shadow-md"
+			class="z-50 w-80 max-w-[80vw] rounded-tr-md rounded-b-md border border-border bg-background shadow-md"
 			side="bottom"
 			align="start"
 			sideOffset={-36}
@@ -49,7 +49,7 @@
 				rows={5}
 				placeholder="Empty"
 				oninput={(event) => (local = event.currentTarget.value)}
-				class="placeholder:text-muted-foreground/40 max-h-64 min-h-24 w-full resize-none bg-transparent px-3 py-2 text-sm outline-none"
+				class="max-h-64 min-h-24 w-full resize-none bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground/40"
 			></textarea>
 		</Popover.Content>
 	</Popover.Portal>
