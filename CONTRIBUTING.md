@@ -42,6 +42,16 @@ static/
 - `#lib` maps to `src/lib` and `#components` maps to `src/lib/components` via subpath imports in `package.json`.
 - Zod schemas in `src/lib/types/` are the source of truth for API payloads. Keep them in sync with the backend.
 
+## Tooling
+
+```sh
+bun format   # oxfmt
+bun lint     # oxlint + eslint
+bun check    # svelte-check
+bun gen      # wrangler types (commit worker-configuration.d.ts)
+bun run build    # wrangler types --check + vite build (must use `run`)
+```
+
 ## Development patterns
 
 - **API**: add a Zod schema in `src/lib/types/`, a module in `src/lib/api/<feature>/index.ts`, and call it through `request()` so responses are validated and errors become `ApiError`.
