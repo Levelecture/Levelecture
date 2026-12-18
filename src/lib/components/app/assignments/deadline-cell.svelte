@@ -10,7 +10,7 @@
 		getLocalTimeZone,
 		type DateValue
 	} from '@internationalized/date';
-	import { cn } from '$lib/utils.js';
+	import { cn } from '#lib/utils.js';
 
 	let {
 		value = null,

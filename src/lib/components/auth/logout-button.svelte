@@ -3,8 +3,8 @@
 	import { resolve } from '$app/paths';
 	import { toast } from 'svelte-sonner';
 	import LogOutIcon from '@lucide/svelte/icons/log-out';
-	import { authClient } from '$lib/auth.js';
-	import Button from '$components/ui/button/button.svelte';
+	import { authClient } from '#lib/auth.js';
+	import Button from '#components/ui/button/button.svelte';
 
 	let isPending = $state(false);
 
@@ -13,7 +13,7 @@
 		try {
 			const { error } = await authClient.signOut();
 			if (error) throw error;
-			goto(resolve('/login'));
+			goto(resolve('login'));
 		} catch (error) {
 			toast.error(error instanceof Error ? error.message : 'Gagal keluar');
 			isPending = false;

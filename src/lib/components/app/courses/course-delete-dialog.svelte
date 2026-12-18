@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
 
-	import * as Dialog from '$lib/components/ui/dialog/index.js';
-	import Button from '$components/ui/button/button.svelte';
-	import { deleteCourse } from '$lib/api/courses/index.js';
-	import type { Course } from '$lib/types/courses.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import Button from '#components/ui/button/button.svelte';
+	import { deleteCourse } from '#lib/api/courses/index.js';
+	import type { Course } from '#lib/types/courses.js';
 
 	let {
 		open = $bindable(false),

@@ -1,5 +1,6 @@
-import { redirect, type Handle } from '@sveltejs/kit';
-import { PUBLIC_AUTH_URL } from '$env/static/public';
+import { redirect } from '@sveltejs/kit';
+import type { Handle } from '@sveltejs/kit/hooks';
+import { PUBLIC_AUTH_URL } from '$app/env/public';
 
 const AUTH_ORIGIN = new URL(PUBLIC_AUTH_URL).origin;
 

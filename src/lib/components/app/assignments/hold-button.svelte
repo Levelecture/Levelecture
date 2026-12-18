@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import Button from '$components/ui/button/button.svelte';
-	import { cn } from '$lib/utils.js';
+	import Button from '#components/ui/button/button.svelte';
+	import { cn } from '#lib/utils.js';
 
 	let { oncomplete, children }: { oncomplete: () => void; children?: Snippet } = $props();
 
@@ -43,5 +43,5 @@
 			holding ? 'w-full' : 'w-0'
 		)}
 	></span>
-	<span class="relative">{@render children?.()}</span>
+	<span class="relative inline-flex items-center gap-1">{@render children?.()}</span>
 </Button>

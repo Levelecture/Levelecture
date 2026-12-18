@@ -1,4 +1,4 @@
-import { request } from '$lib/api/request.js';
+import { request } from '#lib/api/request.js';
 import {
 	courseSchema,
 	listCoursesResponseSchema,
@@ -8,9 +8,9 @@ import {
 	type Course,
 	type CreateCourseInput,
 	type UpdateCourseInput
-} from '$lib/types/courses.js';
+} from '#lib/types/courses.js';
 
-export type { Course, CourseStatus } from '$lib/types/courses.js';
+export type { Course, CourseStatus } from '#lib/types/courses.js';
 
 const PATH = '/courses';
 

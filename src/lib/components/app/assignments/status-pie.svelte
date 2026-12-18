@@ -2,17 +2,17 @@
 	import Loader2Icon from '@lucide/svelte/icons/loader-2';
 	import { Arc, ArcLabel, PieChart, Text } from 'layerchart';
 
-	import * as Chart from '$components/ui/chart/index.js';
-	import Button from '$components/ui/button/button.svelte';
-	import { getAssignmentStatusChart } from '$lib/api/charts/index.js';
+	import * as Chart from '#components/ui/chart/index.js';
+	import Button from '#components/ui/button/button.svelte';
+	import { getAssignmentStatusChart } from '#lib/api/charts/index.js';
 	import {
 		label,
 		resetStatusDeltas,
 		statusColors,
 		statusDeltas
-	} from '$lib/assignments-revision.svelte.js';
-	import { assignmentStatus } from '$lib/types/assignments.js';
-	import type { AssignmentStatusChart } from '$lib/types/charts.js';
+	} from '#lib/assignments-revision.svelte.js';
+	import { assignmentStatus } from '#lib/types/assignments.js';
+	import type { AssignmentStatusChart } from '#lib/types/charts.js';
 
 	const chartConfig = {
 		todo: { label: label('todo'), color: statusColors.todo },

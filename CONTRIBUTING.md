@@ -39,7 +39,7 @@ src/
 static/
 ```
 
-- `$lib` is the built-in SvelteKit alias; `$components` maps to `src/lib/components`.
+- `#lib` maps to `src/lib` and `#components` maps to `src/lib/components` via subpath imports in `package.json`.
 - Zod schemas in `src/lib/types/` are the source of truth for API payloads. Keep them in sync with the backend.
 
 ## Development patterns
