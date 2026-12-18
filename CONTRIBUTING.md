@@ -5,7 +5,7 @@
 1. Fork and clone
 2. Copy `.env.example` to `.env`, then open and fill it in
 3. Install `bun install`
-5. Start `bun dev`
+4. Start `bun dev`
 
 ## Structure
 
@@ -41,6 +41,16 @@ static/
 
 - `#lib` maps to `src/lib` and `#components` maps to `src/lib/components` via subpath imports in `package.json`.
 - Zod schemas in `src/lib/types/` are the source of truth for API payloads. Keep them in sync with the backend.
+
+## Tooling
+
+```sh
+bun format   # oxfmt
+bun lint     # oxlint + eslint
+bun check    # svelte-check
+bun gen      # wrangler types (commit worker-configuration.d.ts)
+bun run build    # wrangler types --check + vite build (must use `run`)
+```
 
 ## Development patterns
 

@@ -308,8 +308,7 @@
 
 		const gradeSnapshot = findGradePoint(id);
 		const gradeChartTouched =
-			'grade' in patch ||
-			('status' in patch && patch.status != null && patch.status !== 'done');
+			'grade' in patch || ('status' in patch && patch.status != null && patch.status !== 'done');
 
 		if ('grade' in patch) {
 			if (patch.grade == null) removeGradePoint(id);
@@ -352,7 +351,12 @@
 
 	function saveNow(id: string, patch: UpdateAssignmentInput) {
 		const key = `${id}:${Object.keys(patch).join(',')}`;
-		void persist(id, patch, key, rows().find((row) => row.id === id));
+		void persist(
+			id,
+			patch,
+			key,
+			rows().find((row) => row.id === id)
+		);
 	}
 
 	function save(id: string, patch: UpdateAssignmentInput, delay: number) {
@@ -436,7 +440,11 @@
 		if (!showDraft) return;
 		const target = event.target as HTMLElement | null;
 		if (!target || draftRowEl?.contains(target)) return;
-		if (target.closest('[data-popover-content],[data-select-content],[role="listbox"],[role="dialog"]'))
+		if (
+			target.closest(
+				'[data-popover-content],[data-select-content],[role="listbox"],[role="dialog"]'
+			)
+		)
 			return;
 		if (draftTitle.trim() && draftCourseId) createDraft();
 		else cancelDraft();
@@ -485,7 +493,9 @@
 		table.setRowSelection({});
 		ids.forEach((id) => pending.add(id));
 		const statusById = new Map<string, AssignmentStatus>(
-			rows().filter((row) => ids.includes(row.id)).map((row) => [row.id, row.status])
+			rows()
+				.filter((row) => ids.includes(row.id))
+				.map((row) => [row.id, row.status])
 		);
 		for (const status of statusById.values()) adjustStatusCount(status, -1);
 
@@ -528,24 +538,24 @@
 				<ClipboardListIcon class="size-4" />
 				<span class="text-sm font-semibold">Tugas</span>
 				{#if pending.size > 0 || loading}
-					<Loader2Icon class="text-muted-foreground size-3.5 animate-spin" />
+					<Loader2Icon class="size-3.5 animate-spin text-muted-foreground" />
 				{/if}
 			</div>
-			<div class="border-border flex w-45 items-center gap-1.5 rounded-md border px-2.5 py-2">
-				<SearchIcon class="text-muted-foreground size-3.5 shrink-0" />
+			<div class="flex w-45 items-center gap-1.5 rounded-md border border-border px-2.5 py-2">
+				<SearchIcon class="size-3.5 shrink-0 text-muted-foreground" />
 				<input
 					value={searchInput}
 					oninput={(event) => onSearch(event.currentTarget.value)}
 					placeholder="Cari tugas..."
 					aria-label="Cari tugas"
-					class="placeholder:text-muted-foreground/40 w-full min-w-0 bg-transparent text-sm outline-none"
+					class="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-muted-foreground/40"
 				/>
 				{#if searchInput}
 					<button
 						type="button"
 						onclick={clearSearch}
 						aria-label="Bersihkan pencarian"
-						class="text-muted-foreground hover:text-foreground shrink-0 transition-colors"
+						class="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
 					>
 						<XIcon class="size-3.5" />
 					</button>
@@ -559,7 +569,7 @@
 				</HoldButton>
 			{/if}
 			{#key filterReset}
-				<div class="border-border w-37.5 rounded-md border">
+				<div class="w-37.5 rounded-md border border-border">
 					<SelectCell
 						value={filterStatus}
 						items={statusFilterItems}
@@ -569,7 +579,7 @@
 						}}
 					/>
 				</div>
-				<div class="border-border w-37.5 rounded-md border">
+				<div class="w-37.5 rounded-md border border-border">
 					<SelectCell
 						value={filterPriority}
 						items={priorityFilterItems}
@@ -583,35 +593,37 @@
 		</div>
 	</div>
 
-	<div class="border-border mt-3 overflow-x-auto rounded-md border">
+	<div class="mt-3 overflow-x-auto rounded-md border border-border">
 		{#if error}
 			<div class="flex flex-col items-center gap-3 p-8 text-center">
-				<p class="text-muted-foreground text-sm">{error}</p>
+				<p class="text-sm text-muted-foreground">{error}</p>
 				<Button variant="outline" size="sm" onclick={load}>Coba lagi</Button>
 			</div>
 		{:else if assignments === null}
 			<div class="flex flex-col gap-2 p-4">
 				{#each [0, 1, 2, 3] as i (i)}
-					<div class="bg-muted h-6 animate-pulse rounded"></div>
+					<div class="h-6 animate-pulse rounded bg-muted"></div>
 				{/each}
 			</div>
 		{:else}
 			<Table.Root>
 				<Table.Header>
 					{#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
-						<Table.Row class="hover:bg-transparent divide-x divide-border">
+						<Table.Row class="divide-x divide-border hover:bg-transparent">
 							{#each headerGroup.headers as header (header.id)}
-								<Table.Head class={cn('text-muted-foreground text-xs', columnClassMap[header.column.id])}>
+								<Table.Head
+									class={cn('text-xs text-muted-foreground', columnClassMap[header.column.id])}
+								>
 									{#if header.column.id === 'select'}
 										<Checkbox.Root
 											checked={table.getIsAllRowsSelected()}
 											onCheckedChange={(value) => table.toggleAllRowsSelected(!!value)}
 											aria-label="Pilih semua tugas"
-											class="border-border bg-background focus-visible:ring-ring data-[state=checked]:border-primary data-[state=checked]:bg-primary flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-none focus-visible:ring-2"
+											class="flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-border bg-background outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=checked]:border-primary data-[state=checked]:bg-primary"
 										>
 											{#snippet children({ checked })}
 												{#if checked}
-													<CheckIcon class="text-primary-foreground size-2.5" />
+													<CheckIcon class="size-2.5 text-primary-foreground" />
 												{/if}
 											{/snippet}
 										</Checkbox.Root>
@@ -641,11 +653,11 @@
 												checked={row.getIsSelected()}
 												onCheckedChange={(value) => row.toggleSelected(!!value)}
 												aria-label="Pilih tugas"
-												class="border-border bg-background focus-visible:ring-ring data-[state=checked]:border-primary data-[state=checked]:bg-primary flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-none focus-visible:ring-2"
+												class="flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-border bg-background outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=checked]:border-primary data-[state=checked]:bg-primary"
 											>
 												{#snippet children({ checked })}
 													{#if checked}
-														<CheckIcon class="text-primary-foreground size-2.5" />
+														<CheckIcon class="size-2.5 text-primary-foreground" />
 													{/if}
 												{/snippet}
 											</Checkbox.Root>
@@ -677,8 +689,7 @@
 										{#key resetKey(row.original.id, 'notes')}
 											<NotesCell
 												value={row.original.notes}
-												onchange={(value) =>
-													saveNow(row.original.id, { notes: value || null })}
+												onchange={(value) => saveNow(row.original.id, { notes: value || null })}
 											/>
 										{/key}
 									{:else if cell.column.id === 'dueAt'}
@@ -694,24 +705,24 @@
 											<SelectCell
 												value={row.original.status}
 												items={statusItems}
-											onchange={(value) => {
-												const next = value as AssignmentStatus;
-												const id = row.original.id;
-												if (
-													next !== 'done' &&
-													row.original.status === 'done' &&
-													row.original.grade != null
-												) {
-													assignments = rows().map((row) =>
-														row.id === id ? { ...row, grade: null } : row
-													);
-													const key = `${id}:grade`;
-													resetVersion.set(key, (resetVersion.get(key) ?? 0) + 1);
-												}
-												adjustStatusCount(row.original.status, -1);
-												adjustStatusCount(next, 1);
-												save(id, { status: next }, 300);
-											}}
+												onchange={(value) => {
+													const next = value as AssignmentStatus;
+													const id = row.original.id;
+													if (
+														next !== 'done' &&
+														row.original.status === 'done' &&
+														row.original.grade != null
+													) {
+														assignments = rows().map((row) =>
+															row.id === id ? { ...row, grade: null } : row
+														);
+														const key = `${id}:grade`;
+														resetVersion.set(key, (resetVersion.get(key) ?? 0) + 1);
+													}
+													adjustStatusCount(row.original.status, -1);
+													adjustStatusCount(next, 1);
+													save(id, { status: next }, 300);
+												}}
 											/>
 										{/key}
 									{:else if cell.column.id === 'priority'}
@@ -731,8 +742,7 @@
 										{#key resetKey(row.original.id, 'taskUrl')}
 											<LinkCell
 												value={row.original.taskUrl}
-												onchange={(value) =>
-													saveNow(row.original.id, { taskUrl: value || null })}
+												onchange={(value) => saveNow(row.original.id, { taskUrl: value || null })}
 											/>
 										{/key}
 									{:else if cell.column.id === 'grade'}
@@ -776,7 +786,7 @@
 						<Table.Row class="hover:bg-transparent">
 							<Table.Cell
 								colspan={columns.length}
-								class="text-muted-foreground py-8 text-center text-sm"
+								class="py-8 text-center text-sm text-muted-foreground"
 							>
 								{filterStatus !== 'all' || filterPriority !== 'all' || search
 									? 'Tidak ada tugas yang cocok.'
@@ -786,7 +796,7 @@
 					{/if}
 
 					{#if showDraft}
-						<Table.Row bind:ref={draftRowEl} class="hover:bg-transparent divide-x divide-border">
+						<Table.Row bind:ref={draftRowEl} class="divide-x divide-border hover:bg-transparent">
 							<Table.Cell class="w-10" />
 							<Table.Cell class="p-0">
 								<SelectCell
@@ -801,7 +811,7 @@
 									{@attach autofocus}
 									bind:value={draftTitle}
 									placeholder="Nama Tugas"
-									class="ring-ring w-full bg-transparent px-3 py-2 text-sm ring-2 ring-inset outline-none"
+									class="w-full bg-transparent px-3 py-2 text-sm ring-2 ring-ring outline-none ring-inset"
 									onkeydown={(event) => {
 										if (event.key === 'Enter' && draftCourseId) createDraft();
 										if (event.key === 'Escape') cancelDraft();
@@ -812,7 +822,7 @@
 								<input
 									bind:value={draftNotes}
 									placeholder="Empty"
-									class="placeholder:text-muted-foreground/40 w-full bg-transparent px-3 py-2 text-sm outline-none"
+									class="w-full bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground/40"
 								/>
 							</Table.Cell>
 							<Table.Cell class="p-0">
@@ -836,7 +846,7 @@
 								<input
 									bind:value={draftTaskUrl}
 									placeholder="Empty"
-									class="placeholder:text-muted-foreground/40 w-full bg-transparent px-3 py-2 text-sm outline-none"
+									class="w-full bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground/40"
 								/>
 							</Table.Cell>
 							<Table.Cell class="p-0" />
@@ -847,7 +857,7 @@
 
 			<button
 				type="button"
-				class="border-border text-muted-foreground hover:bg-muted/50 flex w-full items-center gap-2 border-t px-4 py-2 text-sm transition-colors"
+				class="flex w-full items-center gap-2 border-t border-border px-4 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted/50"
 				onclick={addDraft}
 			>
 				<PlusIcon class="size-3.5" />

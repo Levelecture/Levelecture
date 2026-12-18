@@ -59,8 +59,8 @@
 		if (event.key === 'Enter') event.currentTarget.blur();
 	}}
 	class={cn(
-		'focus:ring-ring w-full bg-transparent px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-inset [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
-		locked && 'text-muted-foreground/50 cursor-pointer',
+		'w-full [appearance:textfield] bg-transparent px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring focus:ring-inset [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
+		locked && 'cursor-pointer text-muted-foreground/50',
 		className
 	)}
 />

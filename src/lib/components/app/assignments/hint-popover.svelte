@@ -10,7 +10,7 @@
 		openOnHover
 		openDelay={200}
 		closeDelay={100}
-		class="text-muted-foreground hover:text-foreground flex items-center gap-1.5 text-xs transition-colors"
+		class="flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
 	>
 		{@render children?.()}
 	</Popover.Trigger>
@@ -18,7 +18,7 @@
 		<Popover.Content
 			side="top"
 			sideOffset={6}
-			class="border-border bg-popover text-popover-foreground z-50 w-max max-w-xs rounded-md border px-3 py-1.5 text-xs shadow-md"
+			class="z-50 w-max max-w-xs rounded-md border border-border bg-popover px-3 py-1.5 text-xs text-popover-foreground shadow-md"
 		>
 			{hint}
 			<Popover.Arrow class="text-popover" />

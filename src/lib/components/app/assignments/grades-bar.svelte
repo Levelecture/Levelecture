@@ -29,30 +29,28 @@
 	});
 
 	const points = $derived(getGradePoints());
-	const chartKey = $derived(
-		(points ?? []).map((point) => `${point.id}:${point.title}`).join('|')
-	);
+	const chartKey = $derived((points ?? []).map((point) => `${point.id}:${point.title}`).join('|'));
 	const barHeight = $derived(Math.max(160, (points?.length ?? 0) * 32));
 </script>
 
 <section class="mt-10">
 	<div class="flex items-center gap-2">
-		<StarIcon class="text-muted-foreground size-4" />
+		<StarIcon class="size-4 text-muted-foreground" />
 		<h2 class="text-sm font-medium">Daftar Nilai Tugas</h2>
 	</div>
 
 	{#if error}
 		<div class="flex flex-col items-center gap-3 py-12 text-center">
-			<p class="text-muted-foreground text-sm">{error}</p>
+			<p class="text-sm text-muted-foreground">{error}</p>
 			<Button variant="outline" onclick={() => void load()}>Coba lagi</Button>
 		</div>
 	{:else if points === null}
-		<div class="text-muted-foreground flex h-64 items-center justify-center gap-2 text-sm">
+		<div class="flex h-64 items-center justify-center gap-2 text-sm text-muted-foreground">
 			<Loader2Icon class="size-4 animate-spin" />
 			Memuat daftar nilai…
 		</div>
 	{:else if points.length === 0}
-		<div class="text-muted-foreground flex h-64 items-center justify-center text-sm">
+		<div class="flex h-64 items-center justify-center text-sm text-muted-foreground">
 			Belum ada tugas yang dinilai.
 		</div>
 	{:else}

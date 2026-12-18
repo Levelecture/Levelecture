@@ -50,23 +50,20 @@
 
 {#if error}
 	<div class="flex flex-col items-center gap-3 py-12 text-center">
-		<p class="text-muted-foreground text-sm">{error}</p>
+		<p class="text-sm text-muted-foreground">{error}</p>
 		<Button variant="outline" onclick={() => void load()}>Coba lagi</Button>
 	</div>
 {:else if statusCounts === null}
-	<div class="text-muted-foreground flex h-64 items-center justify-center gap-2 text-sm">
+	<div class="flex h-64 items-center justify-center gap-2 text-sm text-muted-foreground">
 		<Loader2Icon class="size-4 animate-spin" />
 		Memuat distribusi…
 	</div>
 {:else if total === 0}
-	<div class="text-muted-foreground flex h-64 items-center justify-center text-sm">
+	<div class="flex h-64 items-center justify-center text-sm text-muted-foreground">
 		Belum ada tugas.
 	</div>
 {:else}
-	<Chart.Container
-		config={chartConfig}
-		class="mx-auto aspect-square max-h-105 w-full max-w-105"
-	>
+	<Chart.Container config={chartConfig} class="mx-auto aspect-square max-h-105 w-full max-w-105">
 		<PieChart
 			data={chartData.filter((item) => item.value > 0)}
 			key="key"

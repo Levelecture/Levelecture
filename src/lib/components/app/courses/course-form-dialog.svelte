@@ -121,18 +121,15 @@
 						bind:value={name}
 						aria-invalid={!!issues.name?.length}
 						placeholder="Nama Mata Kuliah"
-						class="border-border placeholder:text-muted-foreground w-full border-b-2 bg-transparent text-2xl font-bold outline-none"
+						class="w-full border-b-2 border-border bg-transparent text-2xl font-bold outline-none placeholder:text-muted-foreground"
 					/>
 					<Field.Error errors={issues.name} />
 				</Field.Field>
 
 				<Field.Group class="mt-2 grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3">
-					<Field.Field
-						class="contents"
-						data-invalid={!!issues.cover?.length}
-					>
+					<Field.Field class="contents" data-invalid={!!issues.cover?.length}>
 						<Field.Label>
-							<PaletteIcon class="text-muted-foreground size-4 shrink-0" />
+							<PaletteIcon class="size-4 shrink-0 text-muted-foreground" />
 							Cover
 						</Field.Label>
 						<Field.Content class="gap-2">
@@ -146,7 +143,7 @@
 										value={color}
 										aria-label="Pilih warna {color}"
 										style="--course-cover: {color}"
-										class="bg-(--course-cover) size-5 cursor-pointer rounded-full transition-transform hover:scale-110 data-[state=checked]:ring-ring data-[state=checked]:ring-2 data-[state=checked]:ring-offset-2"
+										class="size-5 cursor-pointer rounded-full bg-(--course-cover) transition-transform hover:scale-110 data-[state=checked]:ring-2 data-[state=checked]:ring-ring data-[state=checked]:ring-offset-2"
 									/>
 								{/each}
 							</RadioGroup.Root>
@@ -154,17 +151,15 @@
 								value={cover.startsWith('var(') ? '' : cover}
 								oninput={(event) => (cover = event.currentTarget.value)}
 								placeholder="atau tempel URL gambar"
-								class="placeholder:text-muted-foreground/50 w-full border-none bg-transparent p-0 text-xs outline-none"
+								class="w-full border-none bg-transparent p-0 text-xs outline-none placeholder:text-muted-foreground/50"
 							/>
 							<Field.Error errors={issues.cover} />
 						</Field.Content>
 					</Field.Field>
 
-					<Field.Field
-						class="contents"
-					>
+					<Field.Field class="contents">
 						<Field.Label for="{uid}-lecturerName">
-							<UsersIcon class="text-muted-foreground size-4 shrink-0" />
+							<UsersIcon class="size-4 shrink-0 text-muted-foreground" />
 							Dosen
 						</Field.Label>
 						<Field.Content>
@@ -172,17 +167,14 @@
 								id="{uid}-lecturerName"
 								bind:value={lecturerName}
 								placeholder="Empty"
-								class="placeholder:text-muted-foreground/50 border-border h-auto w-full border-b bg-transparent p-0 text-sm outline-none"
+								class="h-auto w-full border-b border-border bg-transparent p-0 text-sm outline-none placeholder:text-muted-foreground/50"
 							/>
 						</Field.Content>
 					</Field.Field>
 
-					<Field.Field
-						class="contents"
-						data-invalid={!!issues.code?.length}
-					>
+					<Field.Field class="contents" data-invalid={!!issues.code?.length}>
 						<Field.Label for="{uid}-code">
-							<SquareIcon class="text-muted-foreground size-4 shrink-0" />
+							<SquareIcon class="size-4 shrink-0 text-muted-foreground" />
 							Kode MK
 						</Field.Label>
 						<Field.Content>
@@ -191,17 +183,15 @@
 								bind:value={code}
 								aria-invalid={!!issues.code?.length}
 								placeholder="Empty"
-								class="placeholder:text-muted-foreground/50 border-border h-auto w-full border-b bg-transparent p-0 text-sm outline-none"
+								class="h-auto w-full border-b border-border bg-transparent p-0 text-sm outline-none placeholder:text-muted-foreground/50"
 							/>
 							<Field.Error errors={issues.code} />
 						</Field.Content>
 					</Field.Field>
 
-					<Field.Field
-						class="contents"
-					>
+					<Field.Field class="contents">
 						<Field.Label for="{uid}-room">
-							<MapPinIcon class="text-muted-foreground size-4 shrink-0" />
+							<MapPinIcon class="size-4 shrink-0 text-muted-foreground" />
 							Ruangan
 						</Field.Label>
 						<Field.Content>
@@ -209,17 +199,14 @@
 								id="{uid}-room"
 								bind:value={room}
 								placeholder="Empty"
-								class="placeholder:text-muted-foreground/50 border-border h-auto w-full border-b bg-transparent p-0 text-sm outline-none"
+								class="h-auto w-full border-b border-border bg-transparent p-0 text-sm outline-none placeholder:text-muted-foreground/50"
 							/>
 						</Field.Content>
 					</Field.Field>
 
-					<Field.Field
-						class="contents"
-						data-invalid={!!issues.sks?.length}
-					>
+					<Field.Field class="contents" data-invalid={!!issues.sks?.length}>
 						<Field.Label for="{uid}-sks">
-							<HashIcon class="text-muted-foreground size-4 shrink-0" />
+							<HashIcon class="size-4 shrink-0 text-muted-foreground" />
 							SKS
 						</Field.Label>
 						<Field.Content>
@@ -229,17 +216,15 @@
 								bind:value={sks}
 								aria-invalid={!!issues.sks?.length}
 								placeholder="Empty"
-								class="placeholder:text-muted-foreground/50 border-border [appearance:textfield] h-auto w-full border-b bg-transparent p-0 text-sm outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+								class="h-auto w-full [appearance:textfield] border-b border-border bg-transparent p-0 text-sm outline-none placeholder:text-muted-foreground/50 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
 							/>
 							<Field.Error errors={issues.sks} />
 						</Field.Content>
 					</Field.Field>
 
-					<Field.Field
-						class="contents"
-					>
+					<Field.Field class="contents">
 						<Field.Label>
-							<ListIcon class="text-muted-foreground size-4 shrink-0" />
+							<ListIcon class="size-4 shrink-0 text-muted-foreground" />
 							Status
 						</Field.Label>
 						<Field.Content>
@@ -249,14 +234,14 @@
 								onValueChange={(value) => (status = value as CourseStatus)}
 							>
 								<Select.Trigger
-									class="border-border flex h-auto w-full items-center gap-1 border-b bg-transparent p-0 text-left text-sm outline-none"
+									class="flex h-auto w-full items-center gap-1 border-b border-border bg-transparent p-0 text-left text-sm outline-none"
 								>
 									{statusLabels[status]}
-									<ChevronDownIcon class="text-muted-foreground ml-auto size-3.5" />
+									<ChevronDownIcon class="ml-auto size-3.5 text-muted-foreground" />
 								</Select.Trigger>
 								<Select.Portal>
 									<Select.Content
-										class="border-border bg-background z-60 min-w-(--bits-select-anchor-width) rounded-md border p-1 shadow-md"
+										class="z-60 min-w-(--bits-select-anchor-width) rounded-md border border-border bg-background p-1 shadow-md"
 										sideOffset={4}
 									>
 										<Select.Viewport>
@@ -264,7 +249,7 @@
 												<Select.Item
 													value={option}
 													label={statusLabels[option]}
-													class="data-highlighted:bg-muted flex cursor-pointer items-center rounded-sm px-2 py-1.5 text-sm outline-none"
+													class="flex cursor-pointer items-center rounded-sm px-2 py-1.5 text-sm outline-none data-highlighted:bg-muted"
 												>
 													{#snippet children({ selected })}
 														{statusLabels[option]}
@@ -279,12 +264,9 @@
 						</Field.Content>
 					</Field.Field>
 
-					<Field.Field
-						class="contents"
-						data-invalid={!!issues.semester?.length}
-					>
+					<Field.Field class="contents" data-invalid={!!issues.semester?.length}>
 						<Field.Label for="{uid}-semester">
-							<CalendarIcon class="text-muted-foreground size-4 shrink-0" />
+							<CalendarIcon class="size-4 shrink-0 text-muted-foreground" />
 							Semester
 						</Field.Label>
 						<Field.Content>
@@ -294,7 +276,7 @@
 								bind:value={semester}
 								aria-invalid={!!issues.semester?.length}
 								placeholder="Empty"
-								class="placeholder:text-muted-foreground/50 border-border [appearance:textfield] h-auto w-full border-b bg-transparent p-0 text-sm outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+								class="h-auto w-full [appearance:textfield] border-b border-border bg-transparent p-0 text-sm outline-none placeholder:text-muted-foreground/50 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
 							/>
 							<Field.Error errors={issues.semester} />
 						</Field.Content>
