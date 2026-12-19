@@ -89,6 +89,7 @@
 	let loadSeq = 0;
 	let filterStatus = $state<AssignmentStatus | 'all'>(param('status', assignmentStatus));
 	let filterPriority = $state<AssignmentPriority | 'all'>(param('priority', assignmentPriority));
+	let filterCourseId = $state(params.get('courseId') || 'all');
 	let filterReset = $state(0);
 
 	const SEARCH_DEBOUNCE_MS = 600;
@@ -197,6 +198,10 @@
 		{ value: 'all', label: 'Semua prioritas' },
 		...priorityItems.filter((item) => item.value)
 	];
+	const courseFilterItems = $derived([
+		{ value: 'all', label: 'Semua mata kuliah' },
+		...courseItems
+	]);
 
 	function rows(): Assignment[] {
 		return assignments ?? [];
@@ -216,6 +221,7 @@
 		const query: ListAssignmentsQuery = {};
 		if (filterStatus !== 'all') query.status = filterStatus;
 		if (filterPriority !== 'all') query.priority = filterPriority;
+		if (filterCourseId !== 'all') query.courseId = filterCourseId;
 		if (search) query.search = search;
 		try {
 			const data = await listAssignments(query);
@@ -246,6 +252,7 @@
 		const url = new URL(current);
 		setParam(url, 'status', filterStatus);
 		setParam(url, 'priority', filterPriority);
+		setParam(url, 'courseId', filterCourseId);
 		setParam(url, 'search', search);
 		if (url.href === current) return;
 		const state = untrack(() => page.state);
@@ -407,6 +414,7 @@
 		filterReset++;
 		filterStatus = 'all';
 		filterPriority = 'all';
+		filterCourseId = 'all';
 		clearSearch();
 		showDraft = true;
 	}
@@ -465,7 +473,12 @@
 		adjustStatusCount(draftStatus, 1);
 		try {
 			const saved = await createAssignment(parsed.data);
-			if (filterStatus !== 'all' || filterPriority !== 'all' || search) {
+			if (
+				filterStatus !== 'all' ||
+				filterPriority !== 'all' ||
+				filterCourseId !== 'all' ||
+				search
+			) {
 				await load();
 			} else {
 				cancelLoad();
@@ -581,6 +594,16 @@
 						onchange={(value) => {
 							table.setRowSelection({});
 							filterPriority = value as AssignmentPriority | 'all';
+						}}
+					/>
+				</div>
+				<div class="w-37.5 rounded-md border border-border">
+					<SelectCell
+						value={filterCourseId}
+						items={courseFilterItems}
+						onchange={(value) => {
+							table.setRowSelection({});
+							filterCourseId = value;
 						}}
 					/>
 				</div>
@@ -783,7 +806,10 @@
 								colspan={columns.length}
 								class="py-8 text-center text-sm text-muted-foreground"
 							>
-								{filterStatus !== 'all' || filterPriority !== 'all' || search
+								{filterStatus !== 'all' ||
+								filterPriority !== 'all' ||
+								filterCourseId !== 'all' ||
+								search
 									? 'Tidak ada tugas yang cocok.'
 									: 'Belum ada tugas. Klik "Tambah tugas" untuk menambahkan.'}
 							</Table.Cell>
