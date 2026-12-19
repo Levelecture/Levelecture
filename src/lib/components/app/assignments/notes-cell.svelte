@@ -40,7 +40,7 @@
 			avoidCollisions={false}
 			onOpenAutoFocus={(event) => {
 				event.preventDefault();
-				textarea?.focus();
+				textarea?.focus({ preventScroll: true });
 			}}
 		>
 			<textarea

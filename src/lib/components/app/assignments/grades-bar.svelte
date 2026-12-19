@@ -7,7 +7,7 @@
 	import * as Chart from '#components/ui/chart/index.js';
 	import Button from '#components/ui/button/button.svelte';
 	import { getAssignmentGradesChart } from '#lib/api/charts/index.js';
-	import { getGradePoints, seedGradePoints } from '#lib/assignments-revision.svelte.js';
+	import { getGradePoints, seedGradePoints } from '#lib/assignments-chart-sync.svelte.js';
 
 	const barChartConfig = {
 		grade: { label: 'Nilai' }
