@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount, onDestroy, untrack, type Component } from 'svelte';
+	import { onDestroy, untrack, type Component } from 'svelte';
 	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 	import { toast } from 'svelte-sonner';
 	import { goto } from '$app/navigation';
@@ -45,15 +45,13 @@
 		updateAssignment,
 		deleteAssignment
 	} from '#lib/api/assignments/index.js';
-	import { listCourses } from '#lib/api/courses/index.js';
 	import {
 		adjustStatusCount,
 		findGradePoint,
-		label,
 		removeGradePoint,
-		setGradePoint,
-		statusColors
-	} from '#lib/assignments-revision.svelte.js';
+		setGradePoint
+	} from '#lib/assignments-chart-sync.svelte.js';
+	import { label, statusColors } from '#lib/assignments-display.js';
 	import {
 		assignmentStatus,
 		assignmentPriority,
@@ -67,8 +65,9 @@
 	import type { Course } from '#lib/types/courses.js';
 	import { cn } from '#lib/utils.js';
 
+	let { courses }: { courses: Course[] | null } = $props();
+
 	let assignments = $state.raw<Assignment[] | null>(null);
-	let courses = $state.raw<Course[]>([]);
 	let error = $state<string | null>(null);
 
 	const pending = new SvelteSet<string>();
@@ -170,7 +169,9 @@
 		}
 	};
 
-	const courseItems = $derived(courses.map((course) => ({ value: course.id, label: course.name })));
+	const courseItems = $derived(
+		(courses ?? []).map((course) => ({ value: course.id, label: course.name }))
+	);
 	const priorityColors: Record<AssignmentPriority, string> = {
 		low: 'var(--course-cover-teal)',
 		medium: 'var(--course-cover-yellow)',
@@ -255,12 +256,6 @@
 		} else {
 			goto(resolve('app'), { shallow: true, replace: true, state });
 		}
-	});
-
-	onMount(() => {
-		listCourses()
-			.then((list) => (courses = list))
-			.catch(() => {});
 	});
 
 	onDestroy(() => {

@@ -1,29 +1,25 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import LayoutGridIcon from '@lucide/svelte/icons/layout-grid';
 	import PlusIcon from '@lucide/svelte/icons/plus';
 	import Button from '#components/ui/button/button.svelte';
 	import CourseFormDialog from '#components/app/courses/course-form-dialog.svelte';
 	import CourseDeleteDialog from '#components/app/courses/course-delete-dialog.svelte';
 	import CourseCover from '#components/app/courses/course-cover.svelte';
-	import { listCourses } from '#lib/api/courses/index.js';
 	import { courseStatusLabels, type Course, type CourseStatus } from '#lib/types/courses.js';
 
-	let courses = $state.raw<Course[] | null>(null);
-	let error = $state<string | null>(null);
-
-	async function load() {
-		error = null;
-		try {
-			courses = await listCourses();
-		} catch (e) {
-			error = e instanceof Error ? e.message : 'Gagal memuat mata kuliah';
-		}
-	}
-
-	onMount(() => {
-		load();
-	});
+	let {
+		courses,
+		error,
+		onreload,
+		onsaved,
+		ondeleted
+	}: {
+		courses: Course[] | null;
+		error: string | null;
+		onreload: () => void;
+		onsaved: (course: Course) => void;
+		ondeleted: (id: string) => void;
+	} = $props();
 
 	let openCreate = $state(false);
 	let editingCourse = $state<Course | null>(null);
@@ -39,17 +35,6 @@
 	function handleDelete(course: Course) {
 		deletingCourse = course;
 		openDelete = true;
-	}
-
-	function onSaved(course: Course) {
-		const list = courses ?? [];
-		courses = list.some((c) => c.id === course.id)
-			? list.map((c) => (c.id === course.id ? course : c))
-			: [...list, course];
-	}
-
-	function onDeleted(id: string) {
-		courses = courses?.filter((c) => c.id !== id) ?? [];
 	}
 
 	const statusColors: Record<CourseStatus, string> = {
@@ -71,7 +56,7 @@
 				class="col-span-full flex flex-col items-center gap-3 rounded-lg border border-dashed border-border p-8 text-center"
 			>
 				<p class="text-sm text-muted-foreground">{error}</p>
-				<Button variant="outline" size="sm" onclick={load}>Coba lagi</Button>
+				<Button variant="outline" size="sm" onclick={onreload}>Coba lagi</Button>
 			</div>
 		{:else if courses === null}
 			{#each [0, 1, 2, 3] as i (i)}
@@ -126,13 +111,13 @@
 </section>
 
 {#if openCreate}
-	<CourseFormDialog bind:open={openCreate} onsaved={onSaved} />
+	<CourseFormDialog bind:open={openCreate} {onsaved} />
 {/if}
 
 {#if openEdit && editingCourse}
-	<CourseFormDialog bind:open={openEdit} course={editingCourse} onsaved={onSaved} />
+	<CourseFormDialog bind:open={openEdit} course={editingCourse} {onsaved} />
 {/if}
 
 {#if openDelete && deletingCourse}
-	<CourseDeleteDialog bind:open={openDelete} course={deletingCourse} ondeleted={onDeleted} />
+	<CourseDeleteDialog bind:open={openDelete} course={deletingCourse} {ondeleted} />
 {/if}

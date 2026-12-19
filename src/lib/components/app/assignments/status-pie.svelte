@@ -5,12 +5,8 @@
 	import * as Chart from '#components/ui/chart/index.js';
 	import Button from '#components/ui/button/button.svelte';
 	import { getAssignmentStatusChart } from '#lib/api/charts/index.js';
-	import {
-		label,
-		resetStatusDeltas,
-		statusColors,
-		statusDeltas
-	} from '#lib/assignments-revision.svelte.js';
+	import { resetStatusDeltas, statusDeltas } from '#lib/assignments-chart-sync.svelte.js';
+	import { label, statusColors } from '#lib/assignments-display.js';
 	import { assignmentStatus } from '#lib/types/assignments.js';
 	import type { AssignmentStatusChart } from '#lib/types/charts.js';
 

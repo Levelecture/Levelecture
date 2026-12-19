@@ -1,14 +1,44 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { authClient } from '#lib/auth.js';
 	import * as Avatar from '#components/ui/avatar/index.js';
 	import Button from '#components/ui/button/button.svelte';
 	import LogoutButton from '#components/auth/logout-button.svelte';
-	import Course from '#components/app/courses/course.svelte';
+	import CourseGrid from '#components/app/courses/course.svelte';
 	import Assignment from '#components/app/assignments/assignment.svelte';
 	import StatusPie from '#components/app/assignments/status-pie.svelte';
 	import GradesBar from '#components/app/assignments/grades-bar.svelte';
+	import { listCourses } from '#lib/api/courses/index.js';
+	import type { Course } from '#lib/types/courses.js';
 
 	const session = authClient.useSession();
+
+	let courses = $state.raw<Course[] | null>(null);
+	let coursesError = $state<string | null>(null);
+
+	async function loadCourses() {
+		coursesError = null;
+		try {
+			courses = await listCourses();
+		} catch (e) {
+			coursesError = e instanceof Error ? e.message : 'Gagal memuat mata kuliah';
+		}
+	}
+
+	function onCourseSaved(course: Course) {
+		const list = courses ?? [];
+		courses = list.some((c) => c.id === course.id)
+			? list.map((c) => (c.id === course.id ? course : c))
+			: [...list, course];
+	}
+
+	function onCourseDeleted(id: string) {
+		courses = courses?.filter((c) => c.id !== id) ?? [];
+	}
+
+	onMount(() => {
+		void loadCourses();
+	});
 </script>
 
 <main class="mx-auto w-full px-4 md:px-8 2xl:px-11">
@@ -30,7 +60,13 @@
 		</div>
 	</div>
 
-	<Course />
+	<CourseGrid
+		{courses}
+		error={coursesError}
+		onreload={loadCourses}
+		onsaved={onCourseSaved}
+		ondeleted={onCourseDeleted}
+	/>
 	<GradesBar />
 
 	<div class="mt-4 flex flex-col gap-6 lg:flex-row lg:items-start">
@@ -38,7 +74,7 @@
 			<StatusPie />
 		</div>
 		<div class="min-w-0 flex-1">
-			<Assignment />
+			<Assignment {courses} />
 		</div>
 	</div>
 </main>

@@ -35,7 +35,8 @@ src/
       auth/
       ui/
     assets/
-    assignments-revision.svelte.ts
+    assignments-chart-sync.svelte.ts
+    assignments-display.ts
 static/
 ```
 
