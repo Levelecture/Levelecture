@@ -22,4 +22,4 @@ For new features or significant changes, open an issue first instead of a PR. De
 
 ## License
 
-This project is licensed under the AGPL-3.0 License. 
+This project is licensed under the AGPL-3.0 License.

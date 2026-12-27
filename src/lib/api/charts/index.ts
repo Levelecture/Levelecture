@@ -1,12 +1,12 @@
-import { request } from '$lib/api/request.js';
+import { request } from '#lib/api/request.js';
 import {
 	assignmentGradesChartSchema,
 	assignmentStatusChartSchema,
 	type AssignmentGradePoint,
 	type AssignmentStatusChart
-} from '$lib/types/charts.js';
+} from '#lib/types/charts.js';
 
-export type { AssignmentGradePoint, AssignmentStatusChart } from '$lib/types/charts.js';
+export type { AssignmentGradePoint, AssignmentStatusChart } from '#lib/types/charts.js';
 
 const PATH = '/charts';
 

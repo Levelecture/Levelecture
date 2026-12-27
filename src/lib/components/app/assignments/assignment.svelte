@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { onMount, onDestroy, untrack, type Component } from 'svelte';
+	import { onDestroy, untrack, type Component } from 'svelte';
 	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 	import { toast } from 'svelte-sonner';
-	import { replaceState } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { Checkbox } from 'bits-ui';
@@ -20,6 +20,7 @@
 	import LinkIcon from '@lucide/svelte/icons/link';
 	import StarIcon from '@lucide/svelte/icons/star';
 	import SearchIcon from '@lucide/svelte/icons/search';
+	import Trash2Icon from '@lucide/svelte/icons/trash-2';
 	import XIcon from '@lucide/svelte/icons/x';
 	import {
 		createTable,
@@ -28,24 +29,29 @@
 		type ColumnDef
 	} from '@tanstack/svelte-table';
 
-	import * as Table from '$components/ui/table/index.js';
-	import Button from '$components/ui/button/button.svelte';
-	import TextCell from '$components/app/assignments/text-cell.svelte';
-	import LinkCell from '$components/app/assignments/link-cell.svelte';
-	import NotesCell from '$components/app/assignments/notes-cell.svelte';
-	import SelectCell from '$components/app/assignments/select-cell.svelte';
-	import DeadlineCell from '$components/app/assignments/deadline-cell.svelte';
-	import HoldButton from '$components/app/assignments/hold-button.svelte';
-	import HintPopover from '$components/app/assignments/hint-popover.svelte';
+	import * as Table from '#components/ui/table/index.js';
+	import Button from '#components/ui/button/button.svelte';
+	import TextCell from '#components/app/assignments/text-cell.svelte';
+	import LinkCell from '#components/app/assignments/link-cell.svelte';
+	import NotesCell from '#components/app/assignments/notes-cell.svelte';
+	import SelectCell from '#components/app/assignments/select-cell.svelte';
+	import DeadlineCell from '#components/app/assignments/deadline-cell.svelte';
+	import HoldButton from '#components/app/assignments/hold-button.svelte';
+	import HintPopover from '#components/app/assignments/hint-popover.svelte';
 
 	import {
 		listAssignments,
 		createAssignment,
 		updateAssignment,
 		deleteAssignment
-	} from '$lib/api/assignments/index.js';
-	import { listCourses } from '$lib/api/courses/index.js';
-	import { adjustStatusCount, label, statusColors } from '$lib/assignments-revision.svelte.js';
+	} from '#lib/api/assignments/index.js';
+	import {
+		adjustStatusCount,
+		findGradePoint,
+		removeGradePoint,
+		setGradePoint
+	} from '#lib/assignments-chart-sync.svelte.js';
+	import { label, statusColors } from '#lib/assignments-display.js';
 	import {
 		assignmentStatus,
 		assignmentPriority,
@@ -55,12 +61,13 @@
 		type AssignmentStatus,
 		type ListAssignmentsQuery,
 		type UpdateAssignmentInput
-	} from '$lib/types/assignments.js';
-	import type { Course } from '$lib/types/courses.js';
-	import { cn } from '$lib/utils.js';
+	} from '#lib/types/assignments.js';
+	import type { Course } from '#lib/types/courses.js';
+	import { cn } from '#lib/utils.js';
+
+	let { courses }: { courses: Course[] | null } = $props();
 
 	let assignments = $state.raw<Assignment[] | null>(null);
-	let courses = $state.raw<Course[]>([]);
 	let error = $state<string | null>(null);
 
 	const pending = new SvelteSet<string>();
@@ -82,6 +89,7 @@
 	let loadSeq = 0;
 	let filterStatus = $state<AssignmentStatus | 'all'>(param('status', assignmentStatus));
 	let filterPriority = $state<AssignmentPriority | 'all'>(param('priority', assignmentPriority));
+	let filterCourseId = $state(params.get('courseId') || 'all');
 	let filterReset = $state(0);
 
 	const SEARCH_DEBOUNCE_MS = 600;
@@ -162,7 +170,9 @@
 		}
 	};
 
-	const courseItems = $derived(courses.map((course) => ({ value: course.id, label: course.name })));
+	const courseItems = $derived(
+		(courses ?? []).map((course) => ({ value: course.id, label: course.name }))
+	);
 	const priorityColors: Record<AssignmentPriority, string> = {
 		low: 'var(--course-cover-teal)',
 		medium: 'var(--course-cover-yellow)',
@@ -188,6 +198,10 @@
 		{ value: 'all', label: 'Semua prioritas' },
 		...priorityItems.filter((item) => item.value)
 	];
+	const courseFilterItems = $derived([
+		{ value: 'all', label: 'Semua mata kuliah' },
+		...courseItems
+	]);
 
 	function rows(): Assignment[] {
 		return assignments ?? [];
@@ -207,6 +221,7 @@
 		const query: ListAssignmentsQuery = {};
 		if (filterStatus !== 'all') query.status = filterStatus;
 		if (filterPriority !== 'all') query.priority = filterPriority;
+		if (filterCourseId !== 'all') query.courseId = filterCourseId;
 		if (search) query.search = search;
 		try {
 			const data = await listAssignments(query);
@@ -237,22 +252,17 @@
 		const url = new URL(current);
 		setParam(url, 'status', filterStatus);
 		setParam(url, 'priority', filterPriority);
+		setParam(url, 'courseId', filterCourseId);
 		setParam(url, 'search', search);
 		if (url.href === current) return;
 		const state = untrack(() => page.state);
 		const query = url.searchParams.toString();
 		if (query) {
 			const target: `/app?${string}` = `/app?${query}`;
-			replaceState(resolve(target), state);
+			goto(resolve(target), { shallow: true, replace: true, state });
 		} else {
-			replaceState(resolve('/app'), state);
+			goto(resolve('app'), { shallow: true, replace: true, state });
 		}
-	});
-
-	onMount(() => {
-		listCourses()
-			.then((list) => (courses = list))
-			.catch(() => {});
 	});
 
 	onDestroy(() => {
@@ -298,6 +308,17 @@
 		});
 		if (!changed) return;
 
+		const gradeSnapshot = findGradePoint(id);
+		const gradeChartTouched =
+			'grade' in patch || ('status' in patch && patch.status != null && patch.status !== 'done');
+
+		if ('grade' in patch) {
+			if (patch.grade == null) removeGradePoint(id);
+			else setGradePoint({ id, title: current.title, grade: patch.grade });
+		} else if ('status' in patch && patch.status != null && patch.status !== 'done') {
+			removeGradePoint(id);
+		}
+
 		const seq = ++reqSeq;
 		latestReq.set(key, seq);
 		pending.add(id);
@@ -306,9 +327,17 @@
 			if (latestReq.get(key) === seq) {
 				cancelLoad();
 				assignments = rows().map((row) => (row.id === id ? saved : row));
+				if ('title' in patch && typeof patch.title === 'string') {
+					const point = findGradePoint(id);
+					if (point) setGradePoint({ ...point, title: patch.title });
+				}
 			}
 		} catch (err) {
 			if (latestReq.get(key) === seq) {
+				if (gradeChartTouched) {
+					if (gradeSnapshot) setGradePoint(gradeSnapshot);
+					else removeGradePoint(id);
+				}
 				if ('status' in patch) {
 					adjustStatusCount(current.status, 1);
 					adjustStatusCount(patch.status as AssignmentStatus, -1);
@@ -324,7 +353,12 @@
 
 	function saveNow(id: string, patch: UpdateAssignmentInput) {
 		const key = `${id}:${Object.keys(patch).join(',')}`;
-		void persist(id, patch, key, rows().find((row) => row.id === id));
+		void persist(
+			id,
+			patch,
+			key,
+			rows().find((row) => row.id === id)
+		);
 	}
 
 	function save(id: string, patch: UpdateAssignmentInput, delay: number) {
@@ -380,6 +414,7 @@
 		filterReset++;
 		filterStatus = 'all';
 		filterPriority = 'all';
+		filterCourseId = 'all';
 		clearSearch();
 		showDraft = true;
 	}
@@ -408,7 +443,11 @@
 		if (!showDraft) return;
 		const target = event.target as HTMLElement | null;
 		if (!target || draftRowEl?.contains(target)) return;
-		if (target.closest('[data-popover-content],[data-select-content],[role="listbox"],[role="dialog"]'))
+		if (
+			target.closest(
+				'[data-popover-content],[data-select-content],[role="listbox"],[role="dialog"]'
+			)
+		)
 			return;
 		if (draftTitle.trim() && draftCourseId) createDraft();
 		else cancelDraft();
@@ -434,7 +473,12 @@
 		adjustStatusCount(draftStatus, 1);
 		try {
 			const saved = await createAssignment(parsed.data);
-			if (filterStatus !== 'all' || filterPriority !== 'all' || search) {
+			if (
+				filterStatus !== 'all' ||
+				filterPriority !== 'all' ||
+				filterCourseId !== 'all' ||
+				search
+			) {
 				await load();
 			} else {
 				cancelLoad();
@@ -457,7 +501,9 @@
 		table.setRowSelection({});
 		ids.forEach((id) => pending.add(id));
 		const statusById = new Map<string, AssignmentStatus>(
-			rows().filter((row) => ids.includes(row.id)).map((row) => [row.id, row.status])
+			rows()
+				.filter((row) => ids.includes(row.id))
+				.map((row) => [row.id, row.status])
 		);
 		for (const status of statusById.values()) adjustStatusCount(status, -1);
 
@@ -467,6 +513,7 @@
 			if (status && results[index].status === 'rejected') adjustStatusCount(status, 1);
 		});
 		const deleted = new Set(ids.filter((_, index) => results[index].status === 'fulfilled'));
+		deleted.forEach((id) => removeGradePoint(id));
 
 		cancelLoad();
 		assignments = rows().filter((row) => !deleted.has(row.id));
@@ -499,24 +546,24 @@
 				<ClipboardListIcon class="size-4" />
 				<span class="text-sm font-semibold">Tugas</span>
 				{#if pending.size > 0 || loading}
-					<Loader2Icon class="text-muted-foreground size-3.5 animate-spin" />
+					<Loader2Icon class="size-3.5 animate-spin text-muted-foreground" />
 				{/if}
 			</div>
-			<div class="border-border flex w-45 items-center gap-1.5 rounded-md border px-2.5 py-2">
-				<SearchIcon class="text-muted-foreground size-3.5 shrink-0" />
+			<div class="flex w-45 items-center gap-1.5 rounded-md border border-border px-2.5 py-2">
+				<SearchIcon class="size-3.5 shrink-0 text-muted-foreground" />
 				<input
 					value={searchInput}
 					oninput={(event) => onSearch(event.currentTarget.value)}
 					placeholder="Cari tugas..."
 					aria-label="Cari tugas"
-					class="placeholder:text-muted-foreground/40 w-full min-w-0 bg-transparent text-sm outline-none"
+					class="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-muted-foreground/40"
 				/>
 				{#if searchInput}
 					<button
 						type="button"
 						onclick={clearSearch}
 						aria-label="Bersihkan pencarian"
-						class="text-muted-foreground hover:text-foreground shrink-0 transition-colors"
+						class="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
 					>
 						<XIcon class="size-3.5" />
 					</button>
@@ -525,10 +572,12 @@
 		</div>
 		<div class="flex shrink-0 items-center gap-2">
 			{#if selectedCount > 0}
-				<HoldButton oncomplete={deleteSelected}>Hapus ({selectedCount})</HoldButton>
+				<HoldButton oncomplete={deleteSelected}>
+					<Trash2Icon class="size-3.5" /> ({selectedCount})
+				</HoldButton>
 			{/if}
 			{#key filterReset}
-				<div class="border-border w-37.5 rounded-md border">
+				<div class="w-37.5 rounded-md border border-border">
 					<SelectCell
 						value={filterStatus}
 						items={statusFilterItems}
@@ -538,7 +587,7 @@
 						}}
 					/>
 				</div>
-				<div class="border-border w-37.5 rounded-md border">
+				<div class="w-37.5 rounded-md border border-border">
 					<SelectCell
 						value={filterPriority}
 						items={priorityFilterItems}
@@ -548,39 +597,51 @@
 						}}
 					/>
 				</div>
+				<div class="w-37.5 rounded-md border border-border">
+					<SelectCell
+						value={filterCourseId}
+						items={courseFilterItems}
+						onchange={(value) => {
+							table.setRowSelection({});
+							filterCourseId = value;
+						}}
+					/>
+				</div>
 			{/key}
 		</div>
 	</div>
 
-	<div class="border-border mt-3 overflow-x-auto rounded-md border">
+	<div class="mt-3 overflow-x-auto rounded-md border border-border">
 		{#if error}
 			<div class="flex flex-col items-center gap-3 p-8 text-center">
-				<p class="text-muted-foreground text-sm">{error}</p>
+				<p class="text-sm text-muted-foreground">{error}</p>
 				<Button variant="outline" size="sm" onclick={load}>Coba lagi</Button>
 			</div>
 		{:else if assignments === null}
 			<div class="flex flex-col gap-2 p-4">
 				{#each [0, 1, 2, 3] as i (i)}
-					<div class="bg-muted h-6 animate-pulse rounded"></div>
+					<div class="h-6 animate-pulse rounded bg-muted"></div>
 				{/each}
 			</div>
 		{:else}
 			<Table.Root>
 				<Table.Header>
 					{#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
-						<Table.Row class="hover:bg-transparent divide-x divide-border">
+						<Table.Row class="divide-x divide-border hover:bg-transparent">
 							{#each headerGroup.headers as header (header.id)}
-								<Table.Head class={cn('text-muted-foreground text-xs', columnClassMap[header.column.id])}>
+								<Table.Head
+									class={cn('text-xs text-muted-foreground', columnClassMap[header.column.id])}
+								>
 									{#if header.column.id === 'select'}
 										<Checkbox.Root
 											checked={table.getIsAllRowsSelected()}
 											onCheckedChange={(value) => table.toggleAllRowsSelected(!!value)}
 											aria-label="Pilih semua tugas"
-											class="border-border bg-background focus-visible:ring-ring data-[state=checked]:border-primary data-[state=checked]:bg-primary flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-none focus-visible:ring-2"
+											class="flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-border bg-background outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=checked]:border-primary data-[state=checked]:bg-primary"
 										>
 											{#snippet children({ checked })}
 												{#if checked}
-													<CheckIcon class="text-primary-foreground size-2.5" />
+													<CheckIcon class="size-2.5 text-primary-foreground" />
 												{/if}
 											{/snippet}
 										</Checkbox.Root>
@@ -610,11 +671,11 @@
 												checked={row.getIsSelected()}
 												onCheckedChange={(value) => row.toggleSelected(!!value)}
 												aria-label="Pilih tugas"
-												class="border-border bg-background focus-visible:ring-ring data-[state=checked]:border-primary data-[state=checked]:bg-primary flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm border outline-none focus-visible:ring-2"
+												class="flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-border bg-background outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=checked]:border-primary data-[state=checked]:bg-primary"
 											>
 												{#snippet children({ checked })}
 													{#if checked}
-														<CheckIcon class="text-primary-foreground size-2.5" />
+														<CheckIcon class="size-2.5 text-primary-foreground" />
 													{/if}
 												{/snippet}
 											</Checkbox.Root>
@@ -646,8 +707,7 @@
 										{#key resetKey(row.original.id, 'notes')}
 											<NotesCell
 												value={row.original.notes}
-												onchange={(value) =>
-													saveNow(row.original.id, { notes: value || null })}
+												onchange={(value) => saveNow(row.original.id, { notes: value || null })}
 											/>
 										{/key}
 									{:else if cell.column.id === 'dueAt'}
@@ -663,24 +723,24 @@
 											<SelectCell
 												value={row.original.status}
 												items={statusItems}
-											onchange={(value) => {
-												const next = value as AssignmentStatus;
-												const id = row.original.id;
-												if (
-													next !== 'done' &&
-													row.original.status === 'done' &&
-													row.original.grade != null
-												) {
-													assignments = rows().map((row) =>
-														row.id === id ? { ...row, grade: null } : row
-													);
-													const key = `${id}:grade`;
-													resetVersion.set(key, (resetVersion.get(key) ?? 0) + 1);
-												}
-												adjustStatusCount(row.original.status, -1);
-												adjustStatusCount(next, 1);
-												save(id, { status: next }, 300);
-											}}
+												onchange={(value) => {
+													const next = value as AssignmentStatus;
+													const id = row.original.id;
+													if (
+														next !== 'done' &&
+														row.original.status === 'done' &&
+														row.original.grade != null
+													) {
+														assignments = rows().map((row) =>
+															row.id === id ? { ...row, grade: null } : row
+														);
+														const key = `${id}:grade`;
+														resetVersion.set(key, (resetVersion.get(key) ?? 0) + 1);
+													}
+													adjustStatusCount(row.original.status, -1);
+													adjustStatusCount(next, 1);
+													save(id, { status: next }, 300);
+												}}
 											/>
 										{/key}
 									{:else if cell.column.id === 'priority'}
@@ -700,8 +760,7 @@
 										{#key resetKey(row.original.id, 'taskUrl')}
 											<LinkCell
 												value={row.original.taskUrl}
-												onchange={(value) =>
-													saveNow(row.original.id, { taskUrl: value || null })}
+												onchange={(value) => saveNow(row.original.id, { taskUrl: value || null })}
 											/>
 										{/key}
 									{:else if cell.column.id === 'grade'}
@@ -745,9 +804,12 @@
 						<Table.Row class="hover:bg-transparent">
 							<Table.Cell
 								colspan={columns.length}
-								class="text-muted-foreground py-8 text-center text-sm"
+								class="py-8 text-center text-sm text-muted-foreground"
 							>
-								{filterStatus !== 'all' || filterPriority !== 'all' || search
+								{filterStatus !== 'all' ||
+								filterPriority !== 'all' ||
+								filterCourseId !== 'all' ||
+								search
 									? 'Tidak ada tugas yang cocok.'
 									: 'Belum ada tugas. Klik "Tambah tugas" untuk menambahkan.'}
 							</Table.Cell>
@@ -755,7 +817,7 @@
 					{/if}
 
 					{#if showDraft}
-						<Table.Row bind:ref={draftRowEl} class="hover:bg-transparent divide-x divide-border">
+						<Table.Row bind:ref={draftRowEl} class="divide-x divide-border hover:bg-transparent">
 							<Table.Cell class="w-10" />
 							<Table.Cell class="p-0">
 								<SelectCell
@@ -770,7 +832,7 @@
 									{@attach autofocus}
 									bind:value={draftTitle}
 									placeholder="Nama Tugas"
-									class="ring-ring w-full bg-transparent px-3 py-2 text-sm ring-2 ring-inset outline-none"
+									class="w-full bg-transparent px-3 py-2 text-sm ring-2 ring-ring outline-none ring-inset"
 									onkeydown={(event) => {
 										if (event.key === 'Enter' && draftCourseId) createDraft();
 										if (event.key === 'Escape') cancelDraft();
@@ -781,7 +843,7 @@
 								<input
 									bind:value={draftNotes}
 									placeholder="Empty"
-									class="placeholder:text-muted-foreground/40 w-full bg-transparent px-3 py-2 text-sm outline-none"
+									class="w-full bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground/40"
 								/>
 							</Table.Cell>
 							<Table.Cell class="p-0">
@@ -805,7 +867,7 @@
 								<input
 									bind:value={draftTaskUrl}
 									placeholder="Empty"
-									class="placeholder:text-muted-foreground/40 w-full bg-transparent px-3 py-2 text-sm outline-none"
+									class="w-full bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground/40"
 								/>
 							</Table.Cell>
 							<Table.Cell class="p-0" />
@@ -816,7 +878,7 @@
 
 			<button
 				type="button"
-				class="border-border text-muted-foreground hover:bg-muted/50 flex w-full items-center gap-2 border-t px-4 py-2 text-sm transition-colors"
+				class="flex w-full items-center gap-2 border-t border-border px-4 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted/50"
 				onclick={addDraft}
 			>
 				<PlusIcon class="size-3.5" />

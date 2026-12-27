@@ -1,5 +1,5 @@
 import { plugin as shadcn } from '@shadcn/lint';
-import prettier from 'eslint-config-prettier';
+import oxlint from 'eslint-plugin-oxlint';
 import path from 'node:path';
 import js from '@eslint/js';
 import svelte from 'eslint-plugin-svelte';
@@ -20,8 +20,6 @@ export default defineConfig(
 	js.configs.recommended,
 	ts.configs.recommended,
 	svelte.configs.recommended,
-	prettier,
-	svelte.configs.prettier,
 	{
 		languageOptions: { globals: { ...globals.browser, ...globals.node } },
 		rules: {
@@ -47,5 +45,7 @@ export default defineConfig(
 		files: ['**/*.ts', '**/*.js'],
 		plugins: { shadcn },
 		rules: shadcnRules
-	}
+	},
+	// disable ESLint rules already covered by oxlint
+	...(await oxlint.buildFromConfigFile(path.resolve(import.meta.dirname, '.oxlintrc.json')))
 );

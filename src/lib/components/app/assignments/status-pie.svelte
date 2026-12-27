@@ -2,17 +2,13 @@
 	import Loader2Icon from '@lucide/svelte/icons/loader-2';
 	import { Arc, ArcLabel, PieChart, Text } from 'layerchart';
 
-	import * as Chart from '$components/ui/chart/index.js';
-	import Button from '$components/ui/button/button.svelte';
-	import { getAssignmentStatusChart } from '$lib/api/charts/index.js';
-	import {
-		label,
-		resetStatusDeltas,
-		statusColors,
-		statusDeltas
-	} from '$lib/assignments-revision.svelte.js';
-	import { assignmentStatus } from '$lib/types/assignments.js';
-	import type { AssignmentStatusChart } from '$lib/types/charts.js';
+	import * as Chart from '#components/ui/chart/index.js';
+	import Button from '#components/ui/button/button.svelte';
+	import { getAssignmentStatusChart } from '#lib/api/charts/index.js';
+	import { resetStatusDeltas, statusDeltas } from '#lib/assignments-chart-sync.svelte.js';
+	import { label, statusColors } from '#lib/assignments-display.js';
+	import { assignmentStatus } from '#lib/types/assignments.js';
+	import type { AssignmentStatusChart } from '#lib/types/charts.js';
 
 	const chartConfig = {
 		todo: { label: label('todo'), color: statusColors.todo },
@@ -50,23 +46,20 @@
 
 {#if error}
 	<div class="flex flex-col items-center gap-3 py-12 text-center">
-		<p class="text-muted-foreground text-sm">{error}</p>
+		<p class="text-sm text-muted-foreground">{error}</p>
 		<Button variant="outline" onclick={() => void load()}>Coba lagi</Button>
 	</div>
 {:else if statusCounts === null}
-	<div class="text-muted-foreground flex h-64 items-center justify-center gap-2 text-sm">
+	<div class="flex h-64 items-center justify-center gap-2 text-sm text-muted-foreground">
 		<Loader2Icon class="size-4 animate-spin" />
 		Memuat distribusi…
 	</div>
 {:else if total === 0}
-	<div class="text-muted-foreground flex h-64 items-center justify-center text-sm">
+	<div class="flex h-64 items-center justify-center text-sm text-muted-foreground">
 		Belum ada tugas.
 	</div>
 {:else}
-	<Chart.Container
-		config={chartConfig}
-		class="mx-auto aspect-square max-h-105 w-full max-w-105"
-	>
+	<Chart.Container config={chartConfig} class="mx-auto aspect-square max-h-105 w-full max-w-105">
 		<PieChart
 			data={chartData.filter((item) => item.value > 0)}
 			key="key"
