@@ -1,6 +1,6 @@
 {
 	"name": "app-levelecture",
-	"version": "0.3.0-beta",
+	"version": "0.3.0",
 	"author": "Irtideath",
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
